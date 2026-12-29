@@ -8,3 +8,5 @@
 
 - [1 База](<1 База>)
 - [2 Новий дизайн](<2 Новий дизайн>)
+
+Автори: [Taras Olenchyn](https://www.linkedin.com/in/tarasolenchyn/) + Claude + Blender
