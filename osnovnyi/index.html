@@ -50,7 +50,7 @@ footer{padding:36px 0 60px;color:var(--dim);font-size:15px}
 <nav aria-label="Розділи"><div class="w"><a href="../">Уся мапа</a><a href="#rendery">Рендери</a><a href="#model">3D-модель</a><a href="#kreslennia">Креслення</a><a href="#spec">Специфікація</a><a href="#elektryka">Електрика</a><a href="#idei">Ідеї</a><a href="#tochnist">Точність</a></div></nav>
 <main>
 <section id="rendery"><div class="w"><div class="head"><h2>Рендери</h2><p>Натисніть на зображення, щоб відкрити його на весь екран.</p></div><div id="gal"></div></div></section>
-<section id="model" class="dark"><div class="w"><div class="head"><h2>Походи будинком у 3D</h2><p>Обертайте пальцем або мишкою, наближайте двома пальцями чи коліщатком. Натисніть на предмет, і під моделлю з’явиться його назва.</p></div>
+<section id="model" class="dark"><div class="w"><div class="head"><h2>Походіть будинком у 3D</h2><p>Обертайте пальцем або мишкою, наближайте двома пальцями чи коліщатком. Натисніть на предмет, і під моделлю з’явиться його назва.</p></div>
 <div class="row" id="fl"></div><div class="row" id="ins"></div><div id="v"><div id="vs"><button id="go">Завантажити 3D-модель (9 МБ)</button></div></div><div id="pick" aria-live="polite"></div></div></section>
 <section id="kreslennia"><div class="w"><div class="head"><h2>Креслення з розмірами</h2><p>Чорні розміри взято з плану будинку, сині треба перевірити на місці, помаранчеві це відступи й проміжки, зелені це розміри меблів. <a href="kreslennia.pdf">Відкрити всі аркуші в PDF</a>, формат А3. Друкуйте зі 100 %, тоді масштаб точний.</p></div><div class="d" id="dr"></div></div></section>
 <section id="spec" style="background:var(--card)"><div class="w"><div class="head"><h2>Специфікація</h2><p>Ціни в гривнях на 29.12.2026, без доставки й монтажу. «Орієнтир» треба прорахувати в майстра. Де посилання немає, шукайте за назвою й артикулом. <a href="spetsyfikatsiia.xlsx">Завантажити таблицю Excel</a></p></div>
@@ -81,7 +81,7 @@ let V=null;const FL=[['F1','1 поверх'],['F2','Гардеробна наг�
 $('fl').innerHTML=FL.map(x=>`<button data-f="${x[0]}" aria-pressed="${x[0]==='F1'}">${x[1]}</button>`).join('');$('ins').innerHTML='<span style="align-self:center;padding-right:6px">Зсередини:</span>'+IN.map(x=>`<button data-r="${x[0]}" aria-pressed="false">${x[1]}</button>`).join('');
 const js=u=>new Promise((a,b)=>{const s=document.createElement('script');s.src=u;s.onload=a;s.onerror=b;document.body.append(s)});
 const load=async()=>{if(V)return V;$('vs').textContent='Завантажую модель…';try{await js('viewer.js');V=window.startViewer($('v'),t=>$('vs').textContent=t,n=>$('pick').textContent=n,'budynok.glb')}catch(e){$('vs').textContent='Модель не завантажилась. Оновіть сторінку й спробуйте ще раз.'}return V};
-const press=b=>{for(const x of document.querySelectorAll('#fl [data-f],#ins button'))x.setAttribute('aria-pressed',x===b)};
+const press=b=>{$('pick').textContent='';for(const x of document.querySelectorAll('#fl [data-f],#ins button'))x.setAttribute('aria-pressed',x===b)};
 $('go').onclick=load;
 const wait=async f=>{const v=await load();if(!v)return;const t=()=>window.viewerReady?f(v):setTimeout(t,60);t()};
 $('fl').onclick=e=>{const b=e.target;if(b.dataset.f)wait(v=>{v.floor(b.dataset.f);press(b)});};
