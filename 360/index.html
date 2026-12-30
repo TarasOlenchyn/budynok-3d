@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Огляд будинку на 360°</title>
+<link rel="stylesheet" href="lib/pannellum.css">
+<style>
+html,body{margin:0;height:100%;background:#211c18}
+body{display:flex;flex-direction:column;height:100dvh;font:16px/1.4 "Golos Text",system-ui,"Segoe UI",sans-serif;color:#f3eee6}
+#wrap{position:relative;flex:1;min-height:0}
+#pano{position:absolute;inset:0}
+#hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3;background:#211c18d0;padding:8px 14px;border-radius:99px;font-size:14px;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+#hint.off{opacity:0}
+.foot{padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.foot button{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid #665a4e;background:none;color:inherit;font:600 16px system-ui,sans-serif;cursor:pointer}
+.foot button[aria-pressed=true],.foot button[aria-current]{background:#f3eee6;color:#2f2822;border-color:#f3eee6}
+.foot p{margin:0;width:100%;text-align:center;font-size:13px;color:#bdb3a6}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<link rel="stylesheet" href="../ui.css">
+<style>.ub{flex:none}.ub-top{display:none!important}</style>
+</head>
+<body>
+<h1>Огляд будинку на 360°</h1>
+<div id="wrap"><div id="pano"></div><div id="hint">Ведіть пальцем, щоб роздивитися</div></div>
+<div class="foot">
+<span id="rooms"></span>
+<button id="tilt" aria-pressed="false" hidden>📱 Нахил телефона</button>
+<p id="note"></p>
+</div>
+<script src="lib/pannellum.js"></script>
+<script>
+// Кімнати: нова кімната = новий рядок. yaw: куди дивимося спочатку, hot: точки переходу [pitch, yaw, id]
+const ROOMS={vitalnia:{name:'Вітальня',img:'vitalnia.jpg',yaw:0,pitch:-8,hot:[]}};
+const phone=innerWidth<innerHeight;
+const scenes={};
+for(const [k,r] of Object.entries(ROOMS))scenes[k]={type:'equirectangular',panorama:r.img+'?v=1',yaw:r.yaw,pitch:r.pitch,
+ hfov:phone?78:100,hotSpots:r.hot.map(([p,y,id])=>({pitch:p,yaw:y,type:'scene',sceneId:id,text:ROOMS[id].name}))};
+const first=ROOMS[location.hash.slice(1)]?location.hash.slice(1):Object.keys(ROOMS)[0];
+const v=pannellum.viewer('pano',{default:{firstScene:first,autoLoad:true,sceneFadeDuration:800,minHfov:40,maxHfov:110,
+ compass:false,showZoomCtrl:!phone,orientationOnByDefault:false},scenes,
+ strings:{loadButtonLabel:'Натисніть, щоб<br>завантажити',loadingLabel:'Завантаження…',bylineLabel:'%s',noPanoramaError:'Зображення не вказано.',fileAccessError:'Не вдалося відкрити файл %s.',unknownError:'Помилка. Оновіть сторінку.',genericWebGLError:'Браузер не підтримує WebGL.',textureSizeError:'Зображення завелике для цього пристрою (%spx, максимум %spx).'}});
+const $=i=>document.getElementById(i),btns={};
+const keys=Object.keys(ROOMS);
+if(keys.length>1)for(const k of keys){const b=btns[k]=document.createElement('button');b.textContent=ROOMS[k].name;b.onclick=()=>v.loadScene(k);$('rooms').append(b,' ')}
+const mark=k=>{for(const [i,b] of Object.entries(btns))i===k?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');history.replaceState(null,'','#'+k)};
+v.on('scenechange',mark);mark(first);
+$('note').textContent=keys.length>1?'':'Пробна кімната: вітальня. Інші кімнати з’являться після перевірки.';
+const hide=()=>$('hint').classList.add('off');
+$('pano').addEventListener('pointerdown',hide,{once:true});setTimeout(hide,7000);
+const t=$('tilt');
+if(v.isOrientationSupported()){t.hidden=false;
+ t.onclick=()=>{hide();v.isOrientationActive()?v.stopOrientation():v.startOrientation();
+  setTimeout(()=>t.setAttribute('aria-pressed',v.isOrientationActive()),600)};}
+</script>
+<script src="../ui.js" data-page="o360"></script>
+</body>
+</html>
