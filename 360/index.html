@@ -18,7 +18,8 @@ body{display:flex;flex-direction:column;height:100dvh;font:16px/1.4 "Golos Text"
 .foot p{margin:0;width:100%;text-align:center;font-size:13px;color:#bdb3a6}
 .go{background:#211c18e6;border:1px solid #f3eee6;border-radius:99px;padding:10px 14px;cursor:pointer;font:600 15px system-ui,sans-serif;color:#f3eee6;white-space:nowrap;width:max-content}
 .go:hover{background:#9c4f2b}
-#rooms{display:contents}
+#tabs{display:flex;gap:8px;width:100%;justify-content:center}#tabs button{font-size:14px;min-height:40px;padding:0 12px}
+#rooms{display:flex;gap:8px;overflow-x:auto;max-width:100%}#rooms button{flex:none}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
 <link rel="stylesheet" href="../ui.css">
@@ -28,7 +29,8 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 <h1>Огляд будинку на 360°</h1>
 <div id="wrap"><div id="pano"></div><div id="hint">Ведіть пальцем, щоб роздивитися</div></div>
 <div class="foot">
-<span id="rooms"></span>
+<div id="tabs"></div>
+<div id="rooms"></div>
 <button id="tilt" aria-pressed="false" hidden>📱 Нахил телефона</button>
 <p id="note"></p>
 </div>
@@ -41,9 +43,18 @@ vanna:{name:'Ванна',yaw:20,hot:[[-84,-10,'peredpokii']]},
 kabinet:{name:'Кабінет',yaw:0,hot:[[130,-10,'korydor']]},
 korydor:{name:'Коридор',yaw:90,hot:[[-1,-14,'vitalnia'],[180,-9,'peredpokii'],[-146,-18,'kabinet'],[40,-20,'kukhnia']]},
 vitalnia:{name:'Вітальня',yaw:0,hot:[[150,-11,'korydor']]},
-kukhnia:{name:'Кухня',yaw:-29,hot:[[-64,-7,'korydor'],[9,-7,'spalnia'],[-30,4,'garderobna']]},
+kukhnia:{name:'Кухня',yaw:-29,hot:[[-64,-7,'korydor'],[9,-7,'spalnia'],[-19,4,'garderobna']]},
 spalnia:{name:'Спальня',yaw:88,hot:[[131,-9,'kukhnia']]},
-garderobna:{name:'Гардеробна',yaw:-24,hot:[[41,-10,'kukhnia']]}};
+garderobna:{name:'Гардеробна',yaw:-24,hot:[[41,-10,'kukhnia']]},
+// новий дизайн (окремий проєкт): 2 поверх і двір
+zala:{name:'Нова зала',g:1,yaw:80,hot:[[161,-12,'zala_stil']]},
+zala_stil:{name:'Зала біля столу',g:1,yaw:55,hot:[[-19,-12,'zala'],[-142,-10,'balkon']]},
+balkon:{name:'Балкон',g:1,yaw:0,hot:[[40,-12,'zala_stil']]},
+dvir_vulytsia:{name:'З вулиці',g:1,yaw:14,hot:[[3,-8,'dvir_vhid']]},
+dvir_vhid:{name:'Вхід і ворота',g:1,yaw:30,hot:[[-177,-8,'dvir_vulytsia'],[7,-8,'dvir_podviria']]},
+dvir_podviria:{name:'Подвір’я',g:1,yaw:-7,hot:[[-173,-8,'dvir_vhid'],[96,-8,'dvir_sad']]},
+dvir_sad:{name:'Сад',g:1,yaw:-60,hot:[[-84,-8,'dvir_podviria']]},
+dvir_vechir:{name:'Подвір’я ввечері',g:1,yaw:-7,hot:[]}};
 const READY=['kukhnia','vitalnia'];
 const phone=innerWidth<innerHeight;
 const scenes={};
@@ -56,8 +67,12 @@ const v=pannellum.viewer('pano',{default:{firstScene:first,autoLoad:true,sceneFa
  compass:false,showZoomCtrl:!phone,orientationOnByDefault:false},scenes,
  strings:{loadButtonLabel:'Натисніть, щоб<br>завантажити',loadingLabel:'Завантаження…',bylineLabel:'%s',noPanoramaError:'Зображення не вказано.',fileAccessError:'Не вдалося відкрити файл %s.',unknownError:'Помилка. Оновіть сторінку.',genericWebGLError:'Браузер не підтримує WebGL.',textureSizeError:'Зображення завелике для цього пристрою (%spx, максимум %spx).'}});
 const $=i=>document.getElementById(i),btns={};
-if(keys.length>1)for(const k of keys){const b=btns[k]=document.createElement('button');b.textContent=ROOMS[k].name;b.onclick=()=>v.loadScene(k);$('rooms').append(b,' ')}
-const mark=k=>{for(const [i,b] of Object.entries(btns))i===k?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');history.replaceState(null,'','#'+k)};
+const GROUPS=['Будинок','Новий дизайн (окремий проєкт)'],grp=k=>ROOMS[k].g||0,tabs=[];
+function show(g){$('rooms').replaceChildren(...keys.filter(k=>grp(k)===g).map(k=>btns[k]));tabs.forEach((t,i)=>t.setAttribute('aria-pressed',i===g))}
+for(const k of keys){const b=btns[k]=document.createElement('button');b.textContent=ROOMS[k].name;b.onclick=()=>v.loadScene(k)}
+if(keys.some(grp))GROUPS.forEach((n,g)=>{const t=tabs[g]=document.createElement('button');t.textContent=n;t.onclick=()=>v.loadScene(keys.find(k=>grp(k)===g));$('tabs').append(t)});
+const mark=k=>{show(grp(k));for(const [i,b] of Object.entries(btns))i===k?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');
+ btns[k].scrollIntoView({block:'nearest',inline:'center'});history.replaceState(null,'','#'+k)};
 v.on('scenechange',mark);mark(first);
 $('note').textContent=keys.length<Object.keys(ROOMS).length?'Інші кімнати додаються по черзі.':'';
 const hide=()=>$('hint').classList.add('off');
