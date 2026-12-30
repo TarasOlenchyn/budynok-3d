@@ -45,9 +45,11 @@ footer{padding:36px 0 60px;color:var(--dim);font-size:15px}
 @media(max-width:760px){header .w{grid-template-columns:1fr}.g figure{grid-column:span 6}.g figure.t{grid-column:span 3}.d{grid-template-columns:1fr 1fr}ol.i{grid-template-columns:1fr}header img{height:48vh}
 .stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0;text-align:left!important}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style></head><body>
+</style><link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="../blocks.css">
+</head><body>
 <header><img src="img/hero.jpg" alt="Новий будинок із балконом на всю ширину" width="1440" height="900"><div class="w"><h1>Новий 2 поверх і дах</h1><p>Окремий проєкт, не частина основного будинку. Зала, балкон на всю ширину й новий дах: рендери, креслення, матеріали й ціни.</p></div></header>
-<nav aria-label="Розділи"><div class="w"><a href="../">Уся мапа</a><a href="#rendery">Рендери</a><a href="#model">3D-модель</a><a href="#kreslennia">Креслення</a><a href="#spec">Специфікація</a><a href="#elektryka">Електрика</a><a href="#idei">Ідеї</a><a href="#tochnist">Точність</a></div></nav>
+<nav aria-label="Розділи"><div class="w"><a href="#rendery">Рендери</a><a href="#model">3D-модель</a><a href="#kreslennia">Креслення</a><a href="#spec">Специфікація</a><a href="#elektryka">Електрика</a><a href="#idei">Ідеї</a><a href="#tochnist">Точність</a></div></nav>
 <main>
 <section id="rendery"><div class="w"><div class="head"><h2>Рендери</h2><p>Натисніть на зображення, щоб відкрити його на весь екран. Дах: профнастил Pruszynski T50, вибрано 29.12.2026. Чому саме він, пояснено на аркуші 8.</p></div><div id="gal"></div></div></section>
 <section id="model" class="dark"><div class="w"><div class="head"><h2>Походіть будинком у 3D</h2><p>Обертайте пальцем або мишкою, наближайте двома пальцями чи коліщатком. Натисніть на предмет, і під моделлю з’явиться його назва.</p></div>
@@ -87,4 +89,5 @@ const wait=async f=>{const v=await load();if(!v)return;const t=()=>window.viewer
 $('fl').onclick=e=>{const b=e.target;if(b.dataset.f)wait(v=>{v.floor(b.dataset.f);press(b)});};
 $('ins').onclick=e=>{const b=e.target;if(b.dataset.r)wait(v=>{v.inside(b.dataset.r);press(b)})};
 for(const [k,on] of Object.entries(D.on))if(!on){document.getElementById(k)?.remove();document.querySelector(`nav a[href="#${k}"]`)?.remove()}
-}</script></body></html>
+}</script><script src="../ui.js" data-page="novyi"></script>
+</body></html>
