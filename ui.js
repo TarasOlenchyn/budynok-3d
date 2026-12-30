@@ -1,6 +1,6 @@
 // спільна верхня панель, підсвітка поточного розділу й кнопка «вгору»
 (()=>{const me=document.currentScript,page=me.dataset.page,H='https://tarasolenchyn.github.io/',B=H+'budynok-3d/',C=H+'cottage-3d/';
-const house=[['dim','Будинок',B],['video','Відео',B+'#video'],['mebli','Меблі й ціни',B+'osnovnyi/'],['teplo','Тепло й вода',B+'uteplennia/'],['novyi','Новий 2 поверх',B+'novyi-poverkh/'],['foto','Усі зображення',B+'galereia.html']],
+const house=[['dim','Будинок',B],['video','Відео',B+'#video'],['mebli','Меблі й ціни',B+'osnovnyi/'],['teplo','Тепло й вода',B+'uteplennia/'],['novyi','Новий 2 поверх',B+'novyi-poverkh/'],['foto','Усі зображення',B+'galereia.html'],['doc','Документація',B+'dokumentatsiia/']],
 cot=[['kot','Котедж',C+'kotedzh/'],['kspec','Специфікація',C+'kotedzh/spetsyfikatsiia.html'],['dim','Мій будинок',B]],
 hub=[['hub','Усі проєкти',C],['kot','Котедж',C+'kotedzh/'],['dim','Будинок',B]];
 const L=page==='hub'?hub:page[0]==='k'?cot:house;
