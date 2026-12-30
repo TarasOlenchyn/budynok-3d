@@ -16,6 +16,9 @@ body{display:flex;flex-direction:column;height:100dvh;font:16px/1.4 "Golos Text"
 .foot button{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid #665a4e;background:none;color:inherit;font:600 16px system-ui,sans-serif;cursor:pointer}
 .foot button[aria-pressed=true],.foot button[aria-current]{background:#f3eee6;color:#2f2822;border-color:#f3eee6}
 .foot p{margin:0;width:100%;text-align:center;font-size:13px;color:#bdb3a6}
+.go{background:#211c18e6;border:1px solid #f3eee6;border-radius:99px;padding:10px 14px;cursor:pointer;font:600 15px system-ui,sans-serif;color:#f3eee6;white-space:nowrap;width:max-content}
+.go:hover{background:#9c4f2b}
+#rooms{display:contents}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
 <link rel="stylesheet" href="../ui.css">
@@ -31,22 +34,32 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </div>
 <script src="lib/pannellum.js"></script>
 <script>
-// Кімнати: нова кімната = новий рядок. yaw: куди дивимося спочатку, hot: точки переходу [pitch, yaw, id]
-const ROOMS={vitalnia:{name:'Вітальня',img:'vitalnia.jpg',yaw:0,pitch:-8,hot:[]}};
+// Кімнати: yaw і pitch: куди дивимося спочатку; hot: переходи [yaw, pitch, куди]
+const ROOMS={
+peredpokii:{name:'Передпокій',yaw:0,hot:[[10,-13,'korydor'],[94,-10,'vanna']]},
+vanna:{name:'Ванна',yaw:20,hot:[[-84,-10,'peredpokii']]},
+kabinet:{name:'Кабінет',yaw:0,hot:[[130,-10,'korydor']]},
+korydor:{name:'Коридор',yaw:90,hot:[[-1,-14,'vitalnia'],[180,-9,'peredpokii'],[-146,-18,'kabinet'],[40,-20,'kukhnia']]},
+vitalnia:{name:'Вітальня',yaw:0,hot:[[150,-11,'korydor']]},
+kukhnia:{name:'Кухня',yaw:-29,hot:[[-64,-7,'korydor'],[9,-7,'spalnia'],[-30,4,'garderobna']]},
+spalnia:{name:'Спальня',yaw:88,hot:[[131,-9,'kukhnia']]},
+garderobna:{name:'Гардеробна',yaw:-24,hot:[[41,-10,'kukhnia']]}};
+const READY=['kukhnia','vitalnia'];
 const phone=innerWidth<innerHeight;
 const scenes={};
-for(const [k,r] of Object.entries(ROOMS))scenes[k]={type:'equirectangular',panorama:r.img+'?v=1',yaw:r.yaw,pitch:r.pitch,
- hfov:phone?78:100,hotSpots:r.hot.map(([p,y,id])=>({pitch:p,yaw:y,type:'scene',sceneId:id,text:ROOMS[id].name}))};
-const first=ROOMS[location.hash.slice(1)]?location.hash.slice(1):Object.keys(ROOMS)[0];
+function tag(div,text){const b=document.createElement('span');b.textContent=text+' →';div.append(b)}
+for(const k of READY){const r=ROOMS[k];scenes[k]={type:'equirectangular',panorama:k+'.jpg?v=1',yaw:r.yaw,pitch:-8,
+ hfov:phone?78:100,hotSpots:r.hot.filter(h=>READY.includes(h[2])).map(([y,p,id])=>({yaw:y,pitch:p,type:'scene',sceneId:id,cssClass:'go',createTooltipFunc:tag,createTooltipArgs:ROOMS[id].name}))}}
+const keys=Object.keys(ROOMS).filter(k=>READY.includes(k));
+const first=READY.includes(location.hash.slice(1))?location.hash.slice(1):keys[0];
 const v=pannellum.viewer('pano',{default:{firstScene:first,autoLoad:true,sceneFadeDuration:800,minHfov:40,maxHfov:110,
  compass:false,showZoomCtrl:!phone,orientationOnByDefault:false},scenes,
  strings:{loadButtonLabel:'Натисніть, щоб<br>завантажити',loadingLabel:'Завантаження…',bylineLabel:'%s',noPanoramaError:'Зображення не вказано.',fileAccessError:'Не вдалося відкрити файл %s.',unknownError:'Помилка. Оновіть сторінку.',genericWebGLError:'Браузер не підтримує WebGL.',textureSizeError:'Зображення завелике для цього пристрою (%spx, максимум %spx).'}});
 const $=i=>document.getElementById(i),btns={};
-const keys=Object.keys(ROOMS);
 if(keys.length>1)for(const k of keys){const b=btns[k]=document.createElement('button');b.textContent=ROOMS[k].name;b.onclick=()=>v.loadScene(k);$('rooms').append(b,' ')}
 const mark=k=>{for(const [i,b] of Object.entries(btns))i===k?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');history.replaceState(null,'','#'+k)};
 v.on('scenechange',mark);mark(first);
-$('note').textContent=keys.length>1?'':'Пробна кімната: вітальня. Інші кімнати з’являться після перевірки.';
+$('note').textContent=keys.length<Object.keys(ROOMS).length?'Інші кімнати додаються по черзі.':'';
 const hide=()=>$('hint').classList.add('off');
 $('pano').addEventListener('pointerdown',hide,{once:true});setTimeout(hide,7000);
 const t=$('tilt');
