@@ -18,7 +18,7 @@ body{display:flex;flex-direction:column;height:100dvh;font:16px/1.4 "Golos Text"
 .foot p{margin:0;width:100%;text-align:center;font-size:13px;color:#bdb3a6}
 .go{background:#211c18e6;border:1px solid #f3eee6;border-radius:99px;padding:10px 14px;cursor:pointer;font:600 15px system-ui,sans-serif;color:#f3eee6;white-space:nowrap;width:max-content}
 .go:hover{background:#9c4f2b}
-#tabs{display:flex;gap:8px;width:100%;justify-content:center}#tabs button{font-size:14px;min-height:40px;padding:0 12px}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;width:100%;justify-content:center}#tabs button{font-size:14px;min-height:40px;padding:0 12px}
 #rooms{display:flex;gap:8px;overflow-x:auto;max-width:100%}#rooms button{flex:none}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
@@ -52,10 +52,18 @@ zala_stil:{name:'Зала біля столу',g:1,yaw:55,hot:[[-19,-12,'zala'],
 balkon:{name:'Балкон',g:1,yaw:0,hot:[[40,-12,'zala_stil']]},
 dvir_vulytsia:{name:'З вулиці',g:1,yaw:14,hot:[[3,-8,'dvir_vhid']]},
 dvir_vhid:{name:'Вхід і ворота',g:1,yaw:30,hot:[[-177,-8,'dvir_vulytsia'],[7,-8,'dvir_podviria']]},
-dvir_podviria:{name:'Подвір’я',g:1,yaw:-7,hot:[[-173,-8,'dvir_vhid'],[96,-8,'dvir_sad']]},
+dvir_podviria:{name:'Подвір’я',g:1,yaw:-7,hot:[[-173,-8,'dvir_vhid'],[96,-8,'dvir_sad'],[-26,-5,'harazh'],[27,-5,'sadova'],[50,-4,'metal']]},
 dvir_sad:{name:'Сад',g:1,yaw:-60,hot:[[-84,-8,'dvir_podviria']]},
-dvir_vechir:{name:'Подвір’я ввечері',g:1,yaw:-7,hot:[]}};
-const READY=['balkon','dvir_podviria','dvir_sad','dvir_vechir','dvir_vhid','dvir_vulytsia','garderobna','kabinet','korydor','kukhnia','peredpokii','spalnia','vanna','vitalnia','zala','zala_stil'];
+dvir_vechir:{name:'Подвір’я ввечері',g:1,yaw:-7,hot:[]},
+// господарські будівлі (новий дизайн): гараж, 1 поверх, підвал, майстерня
+harazh:{name:'Гараж',g:2,yaw:0,hot:[[158,-15,'dvir_podviria'],[132,-11,'sadova']]},
+sadova:{name:'Садова кімната',g:2,yaw:1,hot:[[-147,-18,'harazh'],[104,-9,'metal'],[39,-30,'pidval'],[-25,3,'derevo']]},
+metal:{name:'Метал і зварка',g:2,yaw:1,hot:[[-88,-15,'sadova'],[177,-12,'dvir_podviria']]},
+pidval:{name:'Підвал',g:2,yaw:180,hot:[[49,-1,'sadova']]},
+derevo:{name:'Деревообробка',g:2,yaw:-16,hot:[[56,-15,'sadova'],[76,-6,'verstaty'],[-114,-11,'farbuvalna']]},
+verstaty:{name:'Верстати',g:2,yaw:42,hot:[[-80,-7,'derevo'],[-47,-26,'sadova']]},
+farbuvalna:{name:'Фарбувальна',g:2,yaw:-126,hot:[[14,-12,'derevo']]}};
+const READY=['balkon','dvir_podviria','dvir_sad','dvir_vechir','dvir_vhid','dvir_vulytsia','garderobna','kabinet','korydor','kukhnia','peredpokii','spalnia','vanna','vitalnia','zala','zala_stil','harazh','sadova','metal','pidval','derevo','verstaty','farbuvalna'];
 const phone=innerWidth<innerHeight;
 const scenes={};
 function tag(div,text){const b=document.createElement('span');b.textContent=text+' →';div.append(b)}
@@ -67,7 +75,7 @@ const v=pannellum.viewer('pano',{default:{firstScene:first,autoLoad:true,sceneFa
  compass:false,showZoomCtrl:!phone,orientationOnByDefault:false},scenes,
  strings:{loadButtonLabel:'Натисніть, щоб<br>завантажити',loadingLabel:'Завантаження…',bylineLabel:'%s',noPanoramaError:'Зображення не вказано.',fileAccessError:'Не вдалося відкрити файл %s.',unknownError:'Помилка. Оновіть сторінку.',genericWebGLError:'Браузер не підтримує WebGL.',textureSizeError:'Зображення завелике для цього пристрою (%spx, максимум %spx).'}});
 const $=i=>document.getElementById(i),btns={};
-const GROUPS=['Будинок','Новий дизайн (окремий проєкт)'],grp=k=>ROOMS[k].g||0,tabs=[];
+const GROUPS=['Будинок','Новий дизайн (окремий проєкт)','Господарські будівлі'],grp=k=>ROOMS[k].g||0,tabs=[];
 function show(g){$('rooms').replaceChildren(...keys.filter(k=>grp(k)===g).map(k=>btns[k]));tabs.forEach((t,i)=>t.setAttribute('aria-pressed',i===g))}
 for(const k of keys){const b=btns[k]=document.createElement('button');b.textContent=ROOMS[k].name;b.onclick=()=>v.loadScene(k)}
 if(keys.some(grp))GROUPS.forEach((n,g)=>{const t=tabs[g]=document.createElement('button');t.textContent=n;t.onclick=()=>v.loadScene(keys.find(k=>grp(k)===g));$('tabs').append(t)});
